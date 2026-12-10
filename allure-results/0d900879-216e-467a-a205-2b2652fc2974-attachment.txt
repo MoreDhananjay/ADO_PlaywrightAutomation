@@ -1,0 +1,7 @@
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2OGVjZjAzOWY2NjlkNmNiMGExMDJiOTUiLCJ1c2VyRW1haWwiOiJkaGFuYW5qYXkxLm1vcmVAZ21haWwuY29tIiwidXNlck1vYmlsZSI6MTIzNDU2Nzg5MCwidXNlclJvbGUiOiJjdXN0b21lciIsImlhdCI6MTc5NDg5NTU4MSwiZXhwIjoxODI2NDUzMTgxfQ.Sd15LPlSNVh3liqg2klL7xeIwZxwPGuvWzyLFhJWsDI
+{
+  orders: [ '6afbeedd92a4341c4c1dcbf6' ],
+  productOrderId: [ '6960eac0c941646b7a8b3e68' ],
+  message: 'Order Placed Successfully'
+}
+Token is captured successfully

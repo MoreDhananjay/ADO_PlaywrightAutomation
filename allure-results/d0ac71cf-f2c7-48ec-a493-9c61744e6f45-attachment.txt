@@ -1,0 +1,4 @@
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2OGVjZjAzOWY2NjlkNmNiMGExMDJiOTUiLCJ1c2VyRW1haWwiOiJkaGFuYW5qYXkxLm1vcmVAZ21haWwuY29tIiwidXNlck1vYmlsZSI6MTIzNDU2Nzg5MCwidXNlclJvbGUiOiJjdXN0b21lciIsImlhdCI6MTc5NDg5MzYzOCwiZXhwIjoxODI2NDUxMjM4fQ.SAklYSUbmD9ZbnvAt6LkNNbt5hcdzujyqRbNFysAcR8
+Token is captured successfully
+[ 'ADIDAS ORIGINAL', 'ZARA COAT 3', 'iphone 13 pro' ]
+ | 6afbe74b92a4341c4c1db804 | 
