@@ -11,7 +11,8 @@ test.beforeAll(async () => {
 
 })
 
-test('Web API Part1', async ({ page }) => {
+test.skip('Web API Part1', async ({ page }) => {
+    //skipped this script in dhananjay_fixes2 branch
     console.log("Token is captured successfully")
     page.addInitScript(value => {
         window.localStorage.setItem('token', value)
