@@ -2,7 +2,7 @@ import { test, expect, request } from '@playwright/test'
 import { APIUtils_new } from '../utils/APIUtils_new'
 const loginPayload = { userEmail: "dhananjay1.more@gmail.com", userPassword: "India@2025" }
 const orderPayload = { orders: [{ country: "India", productOrderedId: "6960eac0c941646b7a8b3e68" }] }
-let response;
+let response:any;
 test.beforeAll(async () => {
     const apiContext = await request.newContext();
     const apiUtils = new APIUtils_new(apiContext, loginPayload);
