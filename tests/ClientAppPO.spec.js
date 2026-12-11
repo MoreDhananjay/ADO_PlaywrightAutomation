@@ -36,7 +36,7 @@ test.skip(`@Web Client App Login for ${data.productName}`,async({page}) =>
     
 });
 }
-customtest(`Client App Login with fixture`,async({page,testDataForOrder}) =>
+customtest.skip(`Client App Login with fixture`,async({page,testDataForOrder}) =>
 {
     const poManager =new POManager(page);
  

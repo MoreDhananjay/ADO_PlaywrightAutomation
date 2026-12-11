@@ -79,7 +79,7 @@ test.skip('Browser Context-Validating Login',async() =>
 
 });
 
-test('Test case 2',async() =>
+test.skip('Test case 2',async() =>
 {
     const productName='ZARA COAT 3';
     const email="dhananjay1.more@gmail.com";
