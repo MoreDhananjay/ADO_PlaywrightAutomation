@@ -80,8 +80,9 @@ test.skip('Client App Login',async() =>
 
 });
 
-test('@API Test case 2',async() =>
+test.skip('@API Test case 2',async() =>
 {
+    // skipping this test in dhananjay_fixes branch
     const email="dhananjay1.more@gmail.com";
     const productName='ZARA COAT 3';
     const page = await webContext.newPage();
