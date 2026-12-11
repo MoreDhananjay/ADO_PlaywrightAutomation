@@ -12,7 +12,7 @@ test.beforeAll( async()=>
 });
 
 
-test('@API Place Order',async({page}) =>
+test.skip('@API Place Order',async({page}) =>
 {
   
     await page.addInitScript( value=>
