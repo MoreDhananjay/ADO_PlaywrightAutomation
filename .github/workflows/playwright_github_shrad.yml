@@ -1,4 +1,4 @@
-name: Playwright Tests
+name: GitHub Sharded Playwright Tests
 on:
   push:
     branches: [ main, master, septCut, dhananjay_fixes2 ]
@@ -9,7 +9,7 @@ jobs:
   test-shards:
     name: Shard ${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -41,7 +41,7 @@ jobs:
     name: test
     if: ${{ !cancelled() }}
     needs: [test-shards]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
