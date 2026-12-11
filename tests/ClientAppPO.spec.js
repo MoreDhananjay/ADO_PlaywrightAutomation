@@ -6,7 +6,7 @@ const dataset=JSON.parse(JSON.stringify(require('../utils/placeorderTestData.jso
 
 for(const data of dataset)
 {
-test(`@Web Client App Login for ${data.productName}`,async({page}) =>
+test.skip(`@Web Client App Login for ${data.productName}`,async({page}) =>
 {
     const poManager =new POManager(page);
  

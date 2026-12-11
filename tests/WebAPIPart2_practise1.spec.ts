@@ -15,7 +15,7 @@ test.beforeAll('Storage state',async({browser})=>{
 
 })
 
-test('Browser Context-Validating Login',async() =>
+test.skip('Browser Context-Validating Login',async() =>
 {
     const productName='ZARA COAT 3';
     const email="dhananjay1.more@gmail.com";

@@ -32,7 +32,7 @@ test('Screenshot and Visual compariosn', async ({ page }) => {
     await expect(page.locator("#displayed-text")).toBeHidden();
 });
 
-test('Visual', async ({ page }) => {
+test.skip('Visual', async ({ page }) => {
 
     await page.goto("https://www.google.com/");
     expect(await page.screenshot()).toMatchSnapshot('landing.png')

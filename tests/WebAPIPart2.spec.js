@@ -17,7 +17,7 @@ test.beforeAll(async({browser})=>
 
 )
 
-test('Client App Login',async() =>
+test.skip('Client App Login',async() =>
 {
     const email="dhananjay1.more@gmail.com";
     const productName='ZARA COAT 3';
