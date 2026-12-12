@@ -1,7 +1,7 @@
 name: GitHub Sharded Playwright Tests
 on:
   push:
-    branches: [ main, master, septCut, dhananjay_fixes2 ]
+    branches: [ main, master, septCut]
   pull_request:
     branches: [ main, master ]
 
