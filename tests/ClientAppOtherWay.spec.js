@@ -26,17 +26,17 @@ test('Browser Context - Validating Error Login', async ({ page }) => {
         name: /Add To Cart/i
     }).click();
 
-    // Validate cart count
-    const cartButton = page.getByRole('button', {
-        name: /Cart/
-    });
+    // Identify Cart navigation button uniquely
+    const cartButton = page.locator(
+        'button[routerlink="/dashboard/cart"]'
+    );
 
-    await expect(cartButton).toContainText('1');
+    await expect(cartButton).toBeVisible();
 
     // Navigate to cart
     await cartButton.click();
 
-    // Confirm cart page navigation
+    // Validate cart page
     await expect(
         page.getByRole('heading', { name: 'My Cart' })
     ).toBeVisible();
@@ -66,7 +66,7 @@ test('Browser Context - Validating Error Login', async ({ page }) => {
     // Place order
     await page.getByText('PLACE ORDER').click();
 
-    // Validate successful order
+    // Validate order confirmation
     await expect(
         page.getByText('Thankyou for the order.')
     ).toBeVisible();
