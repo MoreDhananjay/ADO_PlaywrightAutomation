@@ -46,7 +46,7 @@ test('Browser Context - Validating Error Login', async ({ page }) => {
         page.getByText(productName, { exact: true })
     ).toBeVisible();
 
-    // Checkout
+    // Navigate to checkout
     const checkoutButton = page.getByRole('button', {
         name: 'Checkout'
     });
@@ -54,19 +54,28 @@ test('Browser Context - Validating Error Login', async ({ page }) => {
     await expect(checkoutButton).toBeVisible();
     await checkoutButton.click();
 
-    // Select country
-    await page.getByPlaceholder('Select Country')
-        .pressSequentially('Ind');
+    // Country selection
+    const countryInput = page.getByPlaceholder('Select Country');
 
-    await page.getByRole('button', {
-        name: 'India',
-        exact: true
-    }).last().click();
+    await countryInput.fill('Ind');
+
+    const countryResults = page.locator('.ta-results');
+
+    await expect(countryResults).toBeVisible();
+
+    const indiaOption = countryResults.locator('button')
+        .filter({ hasText: 'India' });
+
+    await expect(indiaOption).toBeVisible();
+
+    await indiaOption.click();
+
+    await expect(countryInput).toHaveValue('India');
 
     // Place order
     await page.getByText('PLACE ORDER').click();
 
-    // Validate order confirmation
+    // Verify order confirmation
     await expect(
         page.getByText('Thankyou for the order.')
     ).toBeVisible();
