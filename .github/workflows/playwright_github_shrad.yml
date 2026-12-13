@@ -93,3 +93,31 @@ jobs:
           path: playwright-report/
           retention-days: 30
           if-no-files-found: ignore
+
+  test:
+    name: test
+    if: always()
+    needs:
+      - test-shards
+      - merge-reports
+
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Validate Playwright execution
+        shell: bash
+        run: |
+          echo "Shard result: ${{ needs.test-shards.result }}"
+          echo "Report result: ${{ needs.merge-reports.result }}"
+
+          if [[ "${{ needs.test-shards.result }}" != "success" ]]; then
+            echo "ERROR: One or more Playwright shards failed."
+            exit 1
+          fi
+
+          if [[ "${{ needs.merge-reports.result }}" != "success" ]]; then
+            echo "ERROR: Playwright report merging failed."
+            exit 1
+          fi
+
+          echo "SUCCESS: All Playwright shards and report merging completed."
