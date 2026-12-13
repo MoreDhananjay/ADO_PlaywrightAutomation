@@ -3,79 +3,97 @@ const { test, expect } = require('@playwright/test');
 
 test('Browser Context - Validating Error Login', async ({ page }) => {
 
+    // Test data
     const email = process.env.E2E_EMAIL;
     const password = process.env.E2E_PASSWORD;
     const productName = 'ZARA COAT 3';
 
-    // Login
+    // Validate environment variables
+    if (!email || !password) {
+        throw new Error('E2E_EMAIL or E2E_PASSWORD is missing');
+    }
+
+    // STEP 1: Navigate to application
     await page.goto('https://rahulshettyacademy.com/client');
 
+    // STEP 2: Login
     await page.getByPlaceholder('email@example.com').fill(email);
+
     await page.getByPlaceholder('enter your passsword').fill(password);
 
     await page.getByRole('button', { name: 'Login' }).click();
 
-    // Validate product listing
+    // STEP 3: Validate product listing
     const productCard = page.locator('.card-body')
         .filter({ hasText: productName });
 
     await expect(productCard).toHaveCount(1);
 
-    // Add product to cart
+    // STEP 4: Add product to cart
     await productCard.getByRole('button', {
         name: /Add To Cart/i
     }).click();
 
-    // Identify Cart navigation button uniquely
+    // STEP 5: Identify Cart navigation button
     const cartButton = page.locator(
         'button[routerlink="/dashboard/cart"]'
     );
 
     await expect(cartButton).toBeVisible();
 
-    // Navigate to cart
+    // STEP 6: Navigate to cart
     await cartButton.click();
 
-    // Validate cart page
+    // STEP 7: Validate cart page
     await expect(
         page.getByRole('heading', { name: 'My Cart' })
     ).toBeVisible();
 
-    // Validate product in cart
+    // STEP 8: Validate product in cart
     await expect(
         page.getByText(productName, { exact: true })
     ).toBeVisible();
 
-    // Navigate to checkout
+    // STEP 9: Click Checkout
     const checkoutButton = page.getByRole('button', {
         name: 'Checkout'
     });
 
     await expect(checkoutButton).toBeVisible();
+
     await checkoutButton.click();
 
-    // Country selection
+    // STEP 10: Country selection
     const countryInput = page.getByPlaceholder('Select Country');
 
-    await countryInput.fill('Ind');
+    await expect(countryInput).toBeVisible();
 
-    const countryResults = page.locator('.ta-results');
+    // Enter country name character by character
+    await countryInput.fill('');
 
-    await expect(countryResults).toBeVisible();
+    await countryInput.pressSequentially('Ind', {
+        delay: 150
+    });
 
-    const indiaOption = countryResults.locator('button')
-        .filter({ hasText: 'India' });
+    // Wait for India autocomplete suggestion
+    const indiaOption = page.getByText('India', {
+        exact: true
+    }).first();
 
-    await expect(indiaOption).toBeVisible();
+    await expect(indiaOption).toBeVisible({
+        timeout: 15000
+    });
 
+    // Select India
     await indiaOption.click();
 
+    // Validate selected country
     await expect(countryInput).toHaveValue('India');
 
-    // Place order
+    // STEP 11: Place order
     await page.getByText('PLACE ORDER').click();
 
-    // Verify order confirmation
+    // STEP 12: Validate order confirmation
     await expect(
         page.getByText('Thankyou for the order.')
     ).toBeVisible();
