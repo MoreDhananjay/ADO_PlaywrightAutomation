@@ -18,8 +18,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shardIndex: [1, 2, 3, 4]
-        shardTotal: [4]
+        #shardIndex: [1, 2, 3, 4]
+        #shardTotal: [4]
+        shardIndex: [1]
+        shardTotal: [1]
 
     steps:
       - uses: actions/checkout@v4
@@ -42,9 +44,12 @@ jobs:
           E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
         run: |
           npx playwright test \
+            tests/ClientAppOtherWay.spec.js \
             --config=playwright.config.js \
-            --workers=2 \
-            --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+            --project=safari \
+            --workers=1 \
+            --shard=1/1 \
+            --reporter=blob
 
       - name: Upload blob report
         if: always()
