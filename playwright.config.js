@@ -1,15 +1,28 @@
-// @ts-check
-const { defineConfig, devices } = require('@playwright/test');
 
-const config = defineConfig({
+// @ts-check
+const { defineConfig } = require('@playwright/test');
+
+module.exports = defineConfig({
   testDir: './tests',
+
   timeout: 60 * 1000,
-  globalTimeout: 15 * 60 * 1000, // Stop the entire suite after 15 minutes
-  retries: 1,
+
+  // Allow sufficient time for the entire test suite
+  globalTimeout: 30 * 60 * 1000,
+
+  retries: process.env.CI ? 1 : 0,
+
+  // Start with lower concurrency for CI stability
+  workers: process.env.CI ? 2 : undefined,
+
   expect: {
-    timeout: 5000
+    timeout: 10000
   },
-  reporter: 'html',
+
+  reporter: [
+    ['blob']
+  ],
+
   projects: [
     {
       name: 'safari',
@@ -25,14 +38,12 @@ const config = defineConfig({
       name: 'chrome',
       use: {
         browserName: 'chromium',
-        headless: process.env.CI ? true : false,
+        headless: true,
         screenshot: 'only-on-failure',
-        ignoreHttpsErrors: true,
+        ignoreHTTPSErrors: true,
         permissions: ['geolocation'],
         trace: 'retain-on-failure'
       }
     }
   ]
 });
-
-module.exports = config;
