@@ -4,11 +4,21 @@ name: GitHub Sharded Playwright Tests
 on:
   push:
     branches: [main, master, septCut]
+
   pull_request:
     branches: [main, master]
 
+permissions:
+  contents: read
+
 jobs:
+
+  # ==========================================
+  # JOB 1: Execute Playwright tests in 4 shards
+  # ==========================================
+
   test-shards:
+
     name: Shard ${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
 
     timeout-minutes: 60
@@ -17,71 +27,104 @@ jobs:
 
     strategy:
       fail-fast: false
+
       matrix:
-        #shardIndex: [1, 2, 3, 4]
-        #shardTotal: [4]
-        shardIndex: [1]
-        shardTotal: [1]
+        shardIndex: [1, 2, 3, 4]
+        shardTotal: [4]
 
     steps:
-      - uses: actions/checkout@v4
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
 
-      - name: Install dependencies
+      - name: Install npm dependencies
         run: npm ci
 
-      - name: Install required Playwright browsers
+      - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium webkit
+
+      - name: Verify Playwright version
+        run: npx playwright --version
+
+      # Both Chrome and Safari projects will execute.
+      # All test files under the configured testDir are included.
 
       - name: Run Playwright tests
         env:
           E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
           E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+
         run: |
           npx playwright test \
-            tests/ClientAppOtherWay.spec.js \
             --config=playwright.config.js \
-            --project=safari \
-            --workers=1 \
-            --shard=1/1 \
+            --workers=2 \
+            --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }} \
             --reporter=blob
+
+      # Upload individual shard reports
 
       - name: Upload blob report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blob-report-${{ matrix.shardIndex }}
           path: blob-report/
           retention-days: 7
           if-no-files-found: ignore
 
+      # Preserve failure diagnostics separately
+
+      - name: Upload failed test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed-test-results-shard-${{ matrix.shardIndex }}
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+
+  # ==========================================
+  # JOB 2: Merge all shard reports
+  # ==========================================
+
   merge-reports:
+
     name: Merge Playwright Reports
 
-    if: always() && !cancelled()
+    if: always()
 
-    needs: [test-shards]
+    needs:
+      - test-shards
 
     runs-on: ubuntu-24.04
 
     steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
 
-      - name: Install dependencies
+      - name: Install npm dependencies
         run: npm ci
 
-      - name: Download blob reports
-        uses: actions/download-artifact@v4
+      - name: Download all shard reports
+        uses: actions/download-artifact@v8
         with:
           path: all-blob-reports
           pattern: blob-report-*
@@ -95,16 +138,24 @@ jobs:
 
       - name: Upload final HTML report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: playwright-report/
           retention-days: 30
           if-no-files-found: ignore
 
+
+  # ==========================================
+  # JOB 3: Mandatory final validation check
+  # ==========================================
+
   test:
+
     name: test
+
     if: always()
+
     needs:
       - test-shards
       - merge-reports
@@ -112,11 +163,15 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
+
       - name: Validate Playwright execution
         shell: bash
+
         run: |
-          echo "Shard result: ${{ needs.test-shards.result }}"
-          echo "Report result: ${{ needs.merge-reports.result }}"
+
+          echo "Playwright Shards: ${{ needs.test-shards.result }}"
+
+          echo "Report Merging: ${{ needs.merge-reports.result }}"
 
           if [[ "${{ needs.test-shards.result }}" != "success" ]]; then
             echo "ERROR: One or more Playwright shards failed."
@@ -128,4 +183,4 @@ jobs:
             exit 1
           fi
 
-          echo "SUCCESS: All Playwright shards and report merging completed."
+          echo "SUCCESS: All Playwright tests and reports completed."
